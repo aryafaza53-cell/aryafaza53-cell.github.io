@@ -1,323 +1,56 @@
-<html lang="id">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Toko Elektronik - CRUD Demo</title>
-  <style>
-    :root{--bg:#0f1724;--card:#0b1220;--muted:#94a3b8;--accent:#06b6d4;--accent-2:#06d6a0}
-    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;background:linear-gradient(180deg,#071025 0%, #071827 100%);color:#e6eef6}
-    .container{max-width:1100px;margin:28px auto;padding:20px}
-    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-    header h1{font-size:20px;margin:0}
-    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:16px;box-shadow:0 6px 20px rgba(2,6,23,0.6)}
-    .grid{display:grid;grid-template-columns:360px 1fr;gap:18px}
-    form .field{display:flex;flex-direction:column;margin-bottom:10px}
-    label{font-size:13px;color:var(--muted);margin-bottom:6px}
-    input[type=text], input[type=number], textarea, select{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px;border-radius:8px;color:inherit}
-    textarea{min-height:80px}
-    .btn{display:inline-block;padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:#022;cursor:pointer;font-weight:600}
-    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
-    .preview{display:flex;gap:10px;flex-wrap:wrap}
-    .product{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));padding:12px;border-radius:10px;display:flex;gap:12px;align-items:center}
-    .product img{width:84px;height:64px;border-radius:8px;object-fit:cover}
-    .product .meta{flex:1}
-    .product .meta h3{margin:0 0 4px 0;font-size:15px}
-    .product .meta p{margin:0;font-size:13px;color:var(--muted)}
-    .actions{display:flex;gap:8px}
-    .top-actions{display:flex;gap:8px;align-items:center}
-    .search{padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
-    footer{margin-top:18px;color:var(--muted);font-size:13px}
-    .small{font-size:12px;color:var(--muted)}
-    .img-drop{border:2px dashed rgba(255,255,255,0.04);border-radius:10px;padding:10px;text-align:center}
-    .table{width:100%;border-collapse:collapse}
-    .table th,.table td{padding:10px;border-bottom:1px solid rgba(255,255,255,0.03);text-align:left}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fazz PhoneStore</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>Toko Elektronik — Demo CRUD (HTML / JS / CSS) — IndexedDB</h1>
-    <div class="top-actions">
-      <input id="search" class="search" placeholder="Cari nama / kategori..." />
-      <button id="exportBtn" class="btn secondary">Export JSON</button>
-      <button id="importBtn" class="btn secondary">Import JSON</button>
-      <input id="importFile" type="file" accept="application/json" style="display:none" />
-    </div>
-  </header>
-
-  <div class="grid">
-    <div class="card">
-      <h2 style="margin-top:0">Form Produk</h2>
-      <form id="productForm">
-        <input type="hidden" id="productId" />
-        <div class="field"><label>Nama</label><input id="name" type="text" required></div>
-        <div class="field"><label>Kategori</label>
-          <select id="category">
-            <option>HP / Smartphone</option>
-            <option>Laptop</option>
-            <option>Komputer / PC</option>
-            <option>Aksesoris</option>
-            <option>Elektronik Lainnya</option>
-          </select>
+    <script>
+        // Check if the user is logged in
+        if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <header>
+        <h1>Fazz PhoneStore</h1>
+        <div class="cart-icon" onclick="toggleCart()">
+            <span>Keranjang (<span id="cart-count">0</span>)</span>
         </div>
-        <div class="field"><label>Harga (Rp)</label><input id="price" type="number" required></div>
-        <div class="field"><label>Stok</label><input id="stock" type="number" value="10" required></div>
-        <div class="field"><label>Deskripsi</label><textarea id="description"></textarea></div>
+    </header>
 
-        <div class="field">
-          <label>Foto Produk (upload atau drag & drop)</label>
-          <div id="drop" class="img-drop">Klik atau taruh gambar di sini<br><small class="small">(jpg/png, max 2MB)</small>
-            <input id="imageFile" type="file" accept="image/*" style="display:none">
-          </div>
-          <div style="margin-top:8px"><img id="imgPreview" src="" alt="" style="max-width:100%;border-radius:8px;display:none" /></div>
+    <main>
+        <div class="search-container">
+            <input type="text" id="search-bar" placeholder="Cari handphone...">
         </div>
 
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <button class="btn" type="submit">Simpan</button>
-          <button id="resetBtn" type="button" class="btn secondary">Reset</button>
+        <div id="product-list" class="product-container">
+            </div>
+    </main>
+
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="toggleCart()">&times;</span>
+            <h2>Keranjang Belanja</h2>
+            <div id="cart-items"></div>
+            <p>Total: Rp<span id="total-price">0</span></p>
+            <button onclick="checkout()" class="primary-btn">Checkout</button>
         </div>
-      </form>
-
-      <footer>
-        Database: IndexedDB (tersimpan di browser). Anda bisa export/import JSON untuk backup.
-      </footer>
     </div>
 
-    <div class="card">
-      <h2 style="margin-top:0">Daftar Produk</h2>
-      <div id="list"></div>
-      <hr style="border:none;border-top:1px solid rgba(255,255,255,0.03);margin:12px 0" />
-      <h3>Detail Tabel</h3>
-      <table class="table" id="table">
-        <thead><tr><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
-        <tbody></tbody>
-      </table>
+    <div id="checkout-page" class="checkout-container" style="display: none;">
+        <h2>Checkout</h2>
+        <form id="checkout-form">
+            <label for="name">Nama:</label>
+            <input type="text" id="name" required>
+            <label for="address">Alamat:</label>
+            <input type="text" id="address" required>
+            <button type="submit" class="primary-btn">Bayar Sekarang</button>
+        </form>
     </div>
-  </div>
-</div>
 
-<script>
-// ---------- IndexedDB helper ----------
-const DB_NAME = 'TokoElektronikDB';
-const STORE = 'products';
-let db;
-function openDB(){
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = e => {
-      const idb = e.target.result;
-      if(!idb.objectStoreNames.contains(STORE)){
-        const os = idb.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
-        os.createIndex('name', 'name', {unique:false});
-        os.createIndex('category', 'category', {unique:false});
-      }
-    };
-    req.onsuccess = e => { db = e.target.result; resolve(db); };
-    req.onerror = e => reject(e.target.error);
-  });
-}
-function addProduct(prod){ return tx('add', prod); }
-function updateProduct(prod){ return tx('put', prod); }
-function deleteProduct(id){ return tx('delete', null, id); }
-function getAll(){ return tx('getAll'); }
-function tx(method, value, key){
-  return new Promise((resolve,reject)=>{
-    const t = db.transaction(STORE, 'readwrite');
-    const s = t.objectStore(STORE);
-    let r;
-    switch(method){
-      case 'add': r = s.add(value); break;
-      case 'put': r = s.put(value); break;
-      case 'delete': r = s.delete(key); break;
-      case 'getAll': r = s.getAll(); break;
-      default: r = null;
-    }
-    if(r){ r.onsuccess = e => resolve(e.target.result); r.onerror = e => reject(e.target.error); }
-    else t.oncomplete = ()=>resolve();
-  });
-}
 
-// ---------- UI logic ----------
-const form = document.getElementById('productForm');
-const nameEl = document.getElementById('name');
-const categoryEl = document.getElementById('category');
-const priceEl = document.getElementById('price');
-const stockEl = document.getElementById('stock');
-const descEl = document.getElementById('description');
-const imgPreview = document.getElementById('imgPreview');
-const drop = document.getElementById('drop');
-const imageFile = document.getElementById('imageFile');
-const productId = document.getElementById('productId');
-const listEl = document.getElementById('list');
-const tableBody = document.querySelector('#table tbody');
-const search = document.getElementById('search');
-const exportBtn = document.getElementById('exportBtn');
-const importBtn = document.getElementById('importBtn');
-const importFile = document.getElementById('importFile');
-
-let currentImageData = null; // base64
-
-function dataURLFromFile(file){
-  return new Promise((res,rej)=>{
-    const fr = new FileReader();
-    fr.onload = e => res(e.target.result);
-    fr.onerror = e => rej(e);
-    fr.readAsDataURL(file);
-  });
-}
-
-// drag & drop image
-['dragenter','dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.style.opacity=0.9;}));
-['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.style.opacity=1;}));
-drop.addEventListener('click', ()=>imageFile.click());
-imageFile.addEventListener('change', async e => {
-  const f = e.target.files[0]; if(!f) return;
-  if(f.size > 2_000_000) { alert('Gambar terlalu besar (maks 2MB)'); return; }
-  currentImageData = await dataURLFromFile(f);
-  imgPreview.src = currentImageData; imgPreview.style.display='block';
-});
-
-drop.addEventListener('drop', async e => {
-  const f = e.dataTransfer.files[0]; if(!f) return;
-  if(f.size > 2_000_000) { alert('Gambar terlalu besar (maks 2MB)'); return; }
-  currentImageData = await dataURLFromFile(f);
-  imgPreview.src = currentImageData; imgPreview.style.display='block';
-});
-
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  const prod = {
-    name: nameEl.value.trim(),
-    category: categoryEl.value,
-    price: Number(priceEl.value)||0,
-    stock: Number(stockEl.value)||0,
-    description: descEl.value.trim(),
-    image: currentImageData
-  };
-  if(productId.value){
-    prod.id = Number(productId.value);
-    await updateProduct(prod);
-    notify('Produk diperbarui');
-  } else {
-    await addProduct(prod);
-    notify('Produk ditambahkan');
-  }
-  resetForm();
-  renderList();
-});
-
-document.getElementById('resetBtn').addEventListener('click', ()=>{ resetForm(); });
-
-function resetForm(){
-  form.reset(); productId.value=''; currentImageData=null; imgPreview.style.display='none'; imgPreview.src='';
-}
-
-function notify(msg){
-  // simple toast
-  const t = document.createElement('div');
-  t.textContent = msg; t.style.position='fixed'; t.style.right='18px'; t.style.bottom='18px'; t.style.background='#0b1220'; t.style.padding='10px 12px'; t.style.borderRadius='10px'; t.style.boxShadow='0 8px 20px rgba(2,6,23,0.6)';
-  document.body.appendChild(t); setTimeout(()=>t.remove(),2400);
-}
-
-async function renderList(filter=''){
-  const all = await getAll();
-  let filtered = all;
-  if(filter){
-    const q = filter.toLowerCase();
-    filtered = all.filter(p => (p.name||'').toLowerCase().includes(q) || (p.category||'').toLowerCase().includes(q));
-  }
-  // card list
-  listEl.innerHTML = '';
-  filtered.slice().reverse().forEach(p => {
-    const d = document.createElement('div'); d.className='product';
-    const img = document.createElement('img'); img.src = p.image || placeholder(p.category);
-    const meta = document.createElement('div'); meta.className='meta';
-    meta.innerHTML = `<h3>${escapeHtml(p.name)}</h3><p>${p.category} · Rp ${numberFormat(p.price)} · Stok: ${p.stock}</p>`;
-    const actions = document.createElement('div'); actions.className='actions';
-    const edit = document.createElement('button'); edit.className='btn secondary'; edit.textContent='Edit';
-    const del = document.createElement('button'); del.className='btn secondary'; del.textContent='Hapus';
-    edit.addEventListener('click', ()=>fillForm(p));
-    del.addEventListener('click', async ()=>{ if(confirm('Hapus produk ini?')){ await deleteProduct(p.id); renderList(search.value); notify('Produk dihapus'); } });
-    actions.appendChild(edit); actions.appendChild(del);
-    d.appendChild(img); d.appendChild(meta); d.appendChild(actions);
-    listEl.appendChild(d);
-  });
-
-  // table
-  tableBody.innerHTML='';
-  filtered.slice().reverse().forEach(p=>{
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.category)}</td><td>Rp ${numberFormat(p.price)}</td><td>${p.stock}</td><td></td>`;
-    const td = tr.querySelector('td:last-child');
-    const ebtn = document.createElement('button'); ebtn.className='btn secondary'; ebtn.textContent='Edit'; ebtn.addEventListener('click', ()=>fillForm(p));
-    const dbtn = document.createElement('button'); dbtn.className='btn secondary'; dbtn.textContent='Hapus'; dbtn.addEventListener('click', async ()=>{ if(confirm('Hapus produk ini?')){ await deleteProduct(p.id); renderList(search.value); notify('Produk dihapus'); } });
-    td.appendChild(ebtn); td.appendChild(dbtn);
-    tableBody.appendChild(tr);
-  });
-}
-
-function fillForm(p){
-  productId.value = p.id; nameEl.value = p.name; categoryEl.value = p.category; priceEl.value = p.price; stockEl.value = p.stock; descEl.value = p.description || '';
-  currentImageData = p.image || null; if(currentImageData){ imgPreview.src = currentImageData; imgPreview.style.display='block'; } else { imgPreview.style.display='none'; }
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
-search.addEventListener('input', e => renderList(e.target.value));
-
-function numberFormat(n){ return n.toLocaleString('id-ID'); }
-function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-function placeholder(category){
-  // simple placeholder image using picsum with category seeded
-  const seed = encodeURIComponent(category||'elektronik');
-  return `https://picsum.photos/seed/${seed}/400/300`;
-}
-
-// ---------- export/import ----------
-exportBtn.addEventListener('click', async ()=>{
-  const all = await getAll();
-  const blob = new Blob([JSON.stringify(all, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href=url; a.download='tokoelektronik_backup.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-});
-
-importBtn.addEventListener('click', ()=>importFile.click());
-importFile.addEventListener('change', async e=>{
-  const f = e.target.files[0]; if(!f) return; const txt = await f.text();
-  try{
-    const arr = JSON.parse(txt);
-    // replace DB
-    // clear store then add
-    const t = db.transaction(STORE, 'readwrite'); const s = t.objectStore(STORE); const clearReq = s.clear();
-    clearReq.onsuccess = async ()=>{
-      for(const p of arr){
-        // remove id so autoIncrement works, but preserve if present
-        await tx('add', { name:p.name, category:p.category, price:p.price, stock:p.stock, description:p.description, image:p.image });
-      }
-      renderList(); notify('Import selesai');
-    }
-  }catch(err){ alert('Gagal import: ' + err.message); }
-});
-
-// ---------- seed sample data on first run ----------
-async function seedIfEmpty(){
-  const all = await getAll();
-  if(all.length === 0){
-    const samples = [
-      { name:'XPhone Pro 12', category:'HP / Smartphone', price:12000000, stock:8, description:'Smartphone flagship, RAM 8GB, 128GB storage.', image: null },
-      { name:'GameMaster Laptop 15"', category:'Laptop', price:17500000, stock:4, description:'Laptop gaming with RTX-class GPU.', image: null },
-      { name:'Desktop Office i3', category:'Komputer / PC', price:6500000, stock:6, description:'PC rakitan untuk kebutuhan kantor dan sekolah.', image: null }
-    ];
-    for(const s of samples) await addProduct(s);
-  }
-}
-
-// ---------- init ----------
-(async ()=>{
-  await openDB();
-  await seedIfEmpty();
-  renderList();
-})();
-</script>
+    <script src="script.js"></script>
 </body>
 </html>
